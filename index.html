@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bond Interest Management</title>
+  <meta name="theme-color" content="#0f0f1a" />
+  <link rel="manifest" href="manifest.json" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===================== NAVBAR ===================== -->
+<nav class="navbar navbar-expand-lg sticky-top" id="mainNavbar">
+  <div class="container-fluid px-3 px-lg-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <div class="brand-icon"><i class="bi bi-bar-chart-steps"></i></div>
+      <div>
+        <div class="brand-name">Bond</div>
+        <div class="brand-sub">Interest Management</div>
+      </div>
+    </a>
+    <div class="d-none d-md-flex align-items-center ms-auto me-3 date-badge">
+      <i class="bi bi-calendar3 me-2"></i>
+      <span id="currentDate">—</span>
+    </div>
+    <div class="d-flex align-items-center gap-2 gap-md-3">
+      <button class="btn btn-icon" id="themeToggle" title="Toggle theme">
+        <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+      </button>
+      <div class="dropdown">
+        <button class="btn btn-icon position-relative d-none" id="notifBell" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-bell-fill"></i>
+          <span class="badge-dot" id="notifBadge" style="display:none">0</span>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end notif-dropdown p-0 d-none" id="notifDropdown">
+          <div class="notif-header d-flex align-items-center justify-content-between px-3 py-2">
+            <span class="fw-600">Notifications</span>
+            <button class="btn btn-xs" id="clearNotifs">Clear all</button>
+          </div>
+          <div class="notif-list" id="notifList">
+            <div class="notif-empty py-4 text-center">
+              <i class="bi bi-bell-slash fs-4 d-block mb-1"></i>No notifications
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-icon d-lg-none" id="sidebarToggle">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== LAYOUT ===================== -->
+<div class="app-layout">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-inner">
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-section="dashboard"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+        <a href="#" class="nav-item" data-section="investors"><i class="bi bi-people-fill"></i><span>Investors</span></a>
+        <a href="#" class="nav-item" data-section="bonds"><i class="bi bi-bank2"></i><span>Bonds</span></a>
+        <a href="#" class="nav-item" data-section="calendar"><i class="bi bi-calendar-week-fill"></i><span>Calendar</span></a>
+        <a href="#" class="nav-item" data-section="payments"><i class="bi bi-receipt-cutoff"></i><span>Payments</span></a>
+        <a href="#" class="nav-item" data-section="reports"><i class="bi bi-file-earmark-bar-graph-fill"></i><span>Reports</span></a>
+        <a href="#" class="nav-item" data-section="settings"><i class="bi bi-gear-fill"></i><span>Settings</span></a>
+      </nav>
+      <div class="sidebar-footer"><div class="sidebar-version">v3.0.0</div></div>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ============= DASHBOARD ============= -->
+    <section id="section-dashboard" class="content-section active">
+      <div class="section-header d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-sub">Overview of all bond investments &amp; interest income</p>
+        </div>
+        <button class="btn btn-primary btn-add-bond" id="openAddBond">
+          <i class="bi bi-plus-lg me-2"></i>Add Bond
+        </button>
+      </div>
+
+      <ul class="nav investor-tabs mb-4" id="investorTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="tab-shubham" data-bs-toggle="tab" data-bs-target="#pane-shubham" type="button" role="tab" data-investor="0">
+            <i class="bi bi-person-fill me-2"></i>Shubham Das
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-manjuri" data-bs-toggle="tab" data-bs-target="#pane-manjuri" type="button" role="tab" data-investor="1">
+            <i class="bi bi-person-fill me-2"></i>Manjuri Kushari Das
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content" id="investorTabContent">
+
+        <!-- ---- SHUBHAM TAB ---- -->
+        <div class="tab-pane fade show active" id="pane-shubham" role="tabpanel">
+          <div class="row g-3 mb-4" id="cards-shubham"></div>
+          <div class="row g-3 mb-4 d-none">
+            <div class="col-lg-6"><div class="glass-card chart-card"><div class="chart-card-header"><i class="bi bi-graph-up me-2 text-accent"></i>Monthly Interest Trend</div><canvas id="lineChart-0" height="200"></canvas></div></div>
+            <div class="col-lg-3"><div class="glass-card chart-card"><div class="chart-card-header"><i class="bi bi-pie-chart-fill me-2 text-accent"></i>By Bond</div><canvas id="pieChart-0" height="200"></canvas></div></div>
+            <div class="col-lg-3"><div class="glass-card chart-card"><div class="chart-card-header"><i class="bi bi-bar-chart-fill me-2 text-accent"></i>Monthly Earnings</div><canvas id="barChart-0" height="200"></canvas></div></div>
+          </div>
+          <div class="glass-card mb-4">
+            <div class="table-header d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+              <span class="table-title"><i class="bi bi-bank2 me-2 text-accent"></i>Bonds</span>
+              <div class="search-wrap"><i class="bi bi-search search-icon"></i><input type="text" class="form-control search-input" placeholder="Search bonds…" id="searchBonds-0"></div>
+            </div>
+            <div id="companyTabs-0"></div>
+            <div id="companyTabContent-0"></div>
+          </div>
+          <div class="glass-card">
+            <div class="table-header"><span class="table-title"><i class="bi bi-clock-history me-2 text-accent"></i>Upcoming Payments</span></div>
+            <div class="table-responsive">
+              <table class="table custom-table"><thead><tr><th>Date</th><th>Bond</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="upcomingTableBody-0"></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---- MANJURI TAB ---- -->
+        <div class="tab-pane fade" id="pane-manjuri" role="tabpanel">
+          <div class="row g-3 mb-4" id="cards-manjuri"></div>
+          <div class="row g-3 mb-4 d-none">
+            <div class="col-lg-6"><div class="glass-card chart-card"><div class="chart-card-header"><i class="bi bi-graph-up me-2 text-accent"></i>Monthly Interest Trend</div><canvas id="lineChart-1" height="200"></canvas></div></div>
+            <div class="col-lg-3"><div class="glass-card chart-card"><div class="chart-card-header"><i class="bi bi-pie-chart-fill me-2 text-accent"></i>By Bond</div><canvas id="pieChart-1" height="200"></canvas></div></div>
+            <div class="col-lg-3"><div class="glass-card chart-card"><div class="chart-card-header"><i class="bi bi-bar-chart-fill me-2 text-accent"></i>Monthly Earnings</div><canvas id="barChart-1" height="200"></canvas></div></div>
+          </div>
+          <div class="glass-card mb-4">
+            <div class="table-header d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+              <span class="table-title"><i class="bi bi-bank2 me-2 text-accent"></i>Bonds</span>
+              <div class="search-wrap"><i class="bi bi-search search-icon"></i><input type="text" class="form-control search-input" placeholder="Search bonds…" id="searchBonds-1"></div>
+            </div>
+            <div id="companyTabs-1"></div>
+            <div id="companyTabContent-1"></div>
+          </div>
+          <div class="glass-card">
+            <div class="table-header"><span class="table-title"><i class="bi bi-clock-history me-2 text-accent"></i>Upcoming Payments</span></div>
+            <div class="table-responsive">
+              <table class="table custom-table"><thead><tr><th>Date</th><th>Bond</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="upcomingTableBody-1"></tbody></table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============= INVESTORS ============= -->
+    <section id="section-investors" class="content-section">
+      <div class="section-header mb-4"><h1 class="page-title">Investors</h1><p class="page-sub">Investor profile overview</p></div>
+      <div class="row g-4" id="investorCards"></div>
+    </section>
+
+    <!-- ============= BONDS ============= -->
+    <section id="section-bonds" class="content-section">
+      <div class="section-header d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+        <div><h1 class="page-title">All Bonds</h1><p class="page-sub">Complete bond portfolio across all investors</p></div>
+        <button class="btn btn-primary" id="openAddBond2"><i class="bi bi-plus-lg me-2"></i>Add Bond</button>
+      </div>
+      <div class="glass-card">
+        <div class="table-responsive">
+          <table class="table custom-table">
+            <thead><tr><th>Bond Name</th><th>Investor</th><th>Invested</th><th>Maturity Value</th><th>Gain</th><th>Maturity Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="allBondsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= CALENDAR ============= -->
+    <section id="section-calendar" class="content-section">
+      <div class="section-header mb-4"><h1 class="page-title">Interest Calendar</h1><p class="page-sub">Payment schedule at a glance</p></div>
+      <div class="glass-card">
+        <div class="cal-controls d-flex align-items-center justify-content-between mb-3">
+          <button class="btn btn-icon" id="calPrev"><i class="bi bi-chevron-left"></i></button>
+          <h3 class="cal-title mb-0" id="calTitle">—</h3>
+          <button class="btn btn-icon" id="calNext"><i class="bi bi-chevron-right"></i></button>
+        </div>
+        <div class="cal-legend d-flex gap-3 mb-3 flex-wrap">
+          <span class="legend-dot green">Interest Payment</span>
+          <span class="legend-dot blue">Bond Maturity</span>
+          <span class="legend-dot red">Missed</span>
+        </div>
+        <div id="calendarGrid" class="cal-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============= PAYMENTS ============= -->
+    <section id="section-payments" class="content-section">
+      <div class="section-header mb-4"><h1 class="page-title">Payment Tracker</h1><p class="page-sub">All interest payments across investors</p></div>
+      <div class="glass-card mb-3">
+        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+          <div class="search-wrap"><i class="bi bi-search search-icon"></i><input type="text" class="form-control search-input" placeholder="Search payments…" id="paymentSearch"></div>
+          <div class="d-flex gap-2 flex-wrap" id="paymentFilters">
+            <button class="btn btn-filter active" data-filter="all">All</button>
+            <button class="btn btn-filter" data-filter="week">This Week</button>
+            <button class="btn btn-filter" data-filter="month">This Month</button>
+            <button class="btn btn-filter" data-filter="paid">Paid</button>
+            <button class="btn btn-filter" data-filter="pending">Pending</button>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card">
+        <div class="table-responsive">
+          <table class="table custom-table">
+            <thead><tr><th>Date</th><th>Investor</th><th>Bond</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="allPaymentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============= REPORTS ============= -->
+    <section id="section-reports" class="content-section">
+      <div class="section-header mb-4"><h1 class="page-title">Reports</h1><p class="page-sub">Investment analytics &amp; exportable reports</p></div>
+      <div class="row g-3 mb-4" id="reportCards"></div>
+      <div class="glass-card mb-4">
+        <div class="table-header"><span class="table-title"><i class="bi bi-people me-2 text-accent"></i>Investor-wise Breakdown</span></div>
+        <div class="table-responsive">
+          <table class="table custom-table">
+            <thead><tr><th>Investor</th><th>Total Invested</th><th>Maturity Value</th><th>Total Gain</th><th>Active Bonds</th><th>Annual Interest</th></tr></thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="d-flex gap-3 flex-wrap">
+        <button class="btn btn-outline-accent" id="exportPDF"><i class="bi bi-filetype-pdf me-2"></i>Export PDF</button>
+        <button class="btn btn-outline-accent" id="exportExcel"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Export Excel</button>
+        <button class="btn btn-outline-accent" id="exportCSV"><i class="bi bi-filetype-csv me-2"></i>Export CSV</button>
+        <button class="btn btn-outline-accent" id="exportJSON"><i class="bi bi-braces me-2"></i>Export JSON</button>
+      </div>
+    </section>
+
+    <!-- ============= SETTINGS ============= -->
+    <section id="section-settings" class="content-section">
+      <div class="section-header mb-4"><h1 class="page-title">Settings</h1><p class="page-sub">Customize your experience</p></div>
+      <div class="row g-4">
+
+        <!-- Appearance -->
+        <div class="col-lg-6">
+          <div class="glass-card">
+            <h5 class="settings-group-title"><i class="bi bi-palette2 me-2 text-accent"></i>Appearance</h5>
+            <div class="setting-item">
+              <div><div class="setting-label">Theme</div><div class="setting-desc">Choose light or dark interface</div></div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-theme-sel" data-theme="dark" id="setDark">Dark</button>
+                <button class="btn btn-sm btn-theme-sel" data-theme="light" id="setLight">Light</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="col-lg-6">
+          <div class="glass-card">
+            <h5 class="settings-group-title"><i class="bi bi-bell-fill me-2 text-accent"></i>Notifications</h5>
+            <div class="setting-item">
+              <div><div class="setting-label">Browser Notifications</div><div class="setting-desc">Show alerts in this browser</div></div>
+              <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="toggleBrowserNotif"></div>
+            </div>
+            <div class="setting-item">
+              <div><div class="setting-label">Sound Alerts</div><div class="setting-desc">Play sound on payment due</div></div>
+              <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="toggleSound"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Email / Phone Alert Setup -->
+        <div class="col-12">
+          <div class="glass-card">
+            <h5 class="settings-group-title"><i class="bi bi-send-fill me-2 text-accent"></i>Payment Alert Contacts</h5>
+            <p class="setting-desc mb-3">Add email addresses or phone numbers to receive alerts when an interest payment is due. Alerts are sent via <strong>EmailJS</strong> (email) and <strong>Twilio</strong> (SMS). Configure your service keys below.</p>
+
+            <!-- Contact list -->
+            <div id="contactList" class="mb-3"></div>
+            <button class="btn btn-outline-accent btn-sm" id="addContactBtn"><i class="bi bi-plus me-1"></i>Add Contact</button>
+
+            <hr style="border-color:var(--border-color);margin:20px 0">
+
+            <!-- Service keys -->
+            <div class="row g-3">
+              <div class="col-12">
+                <div class="keys-section-label mb-2"><i class="bi bi-envelope me-1 text-accent"></i>EmailJS Config <span class="keys-hint">(for email alerts)</span></div>
+                <div class="row g-2">
+                  <div class="col-md-4">
+                    <label class="form-label">Service ID</label>
+                    <input type="text" class="form-control glass-input" id="ejsServiceId" placeholder="service_xxxxxxx">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Template ID</label>
+                    <input type="text" class="form-control glass-input" id="ejsTemplateId" placeholder="template_xxxxxxx">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Public Key</label>
+                    <input type="text" class="form-control glass-input" id="ejsPublicKey" placeholder="your_public_key">
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="keys-section-label mb-2"><i class="bi bi-phone me-1 text-accent"></i>Twilio Config <span class="keys-hint">(for SMS alerts — requires your own Twilio account)</span></div>
+                <div class="row g-2">
+                  <div class="col-md-4">
+                    <label class="form-label">Account SID</label>
+                    <input type="text" class="form-control glass-input" id="twilioSid" placeholder="ACxxxxxxxxxxxxxxxx">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Auth Token</label>
+                    <input type="password" class="form-control glass-input" id="twilioToken" placeholder="••••••••••••••••">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">From Number</label>
+                    <input type="text" class="form-control glass-input" id="twilioFrom" placeholder="+1234567890">
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <button class="btn btn-primary" id="saveAlertConfig"><i class="bi bi-check-lg me-2"></i>Save Alert Configuration</button>
+                <button class="btn btn-ghost ms-2" id="testAlertBtn"><i class="bi bi-send me-2"></i>Send Test Alert</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Management -->
+        <div class="col-lg-6">
+          <div class="glass-card">
+            <h5 class="settings-group-title"><i class="bi bi-database me-2 text-accent"></i>Data Management</h5>
+            <div class="d-flex gap-3 flex-wrap">
+              <button class="btn btn-outline-accent" id="backupData"><i class="bi bi-download me-2"></i>Backup Data</button>
+              <label class="btn btn-outline-accent mb-0" for="restoreInput">
+                <i class="bi bi-upload me-2"></i>Restore Data
+                <input type="file" id="restoreInput" accept=".json" class="d-none">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keyboard Shortcuts -->
+        <div class="col-lg-6">
+          <div class="glass-card">
+            <h5 class="settings-group-title"><i class="bi bi-info-circle me-2 text-accent"></i>Keyboard Shortcuts</h5>
+            <div class="shortcuts-list">
+              <div class="shortcut-row"><kbd>Alt+N</kbd><span>Add New Bond</span></div>
+              <div class="shortcut-row"><kbd>Alt+D</kbd><span>Go to Dashboard</span></div>
+              <div class="shortcut-row"><kbd>Alt+C</kbd><span>Open Calendar</span></div>
+              <div class="shortcut-row"><kbd>Alt+T</kbd><span>Toggle Theme</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- FAB -->
+<button class="fab-btn" id="fabBtn" title="Add Bond"><i class="bi bi-plus-lg"></i></button>
+
+<!-- ===================== ADD/EDIT BOND MODAL ===================== -->
+<div class="modal fade" id="bondModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content glass-modal">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-700" id="bondModalLabel"><i class="bi bi-bank2 me-2 text-accent"></i>Add New Bond</h5>
+        <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-3">
+        <input type="hidden" id="editBondId" />
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Investor *</label>
+            <select class="form-select glass-input" id="bondInvestor">
+              <option value="0">Shubham Das</option>
+              <option value="1">Manjuri Kushari Das</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Bond Name *</label>
+            <input type="text" class="form-control glass-input" id="bondName" placeholder="e.g. Navi Finserv Ltd." />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Invested Amount (₹) *</label>
+            <input type="number" class="form-control glass-input" id="bondInvested" placeholder="e.g. 50000" min="0" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Maturity Amount (₹) *</label>
+            <input type="number" class="form-control glass-input" id="bondMaturityAmt" placeholder="e.g. 55000" min="0" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Gain (₹)</label>
+            <input type="number" class="form-control glass-input" id="bondGain" readonly placeholder="Auto-calculated" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Maturity Date *</label>
+            <input type="date" class="form-control glass-input" id="bondMaturityDate" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Status</label>
+            <select class="form-select glass-input" id="bondStatus">
+              <option value="active">Active</option>
+              <option value="matured">Matured</option>
+            </select>
+          </div>
+        </div>
+        <hr class="my-4" style="border-color:rgba(255,255,255,.1)">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h6 class="mb-0 fw-600"><i class="bi bi-calendar-check me-2 text-accent"></i>Monthly Interest Payment Schedule</h6>
+          <button type="button" class="btn btn-sm btn-outline-accent" id="addScheduleRow"><i class="bi bi-plus me-1"></i>Add Row</button>
+        </div>
+        <div class="schedule-summary mb-3" id="scheduleSummary">
+          <div class="sched-sum-item"><span class="sched-sum-label">Total Scheduled</span><span class="sched-sum-value" id="sumTotal">₹0</span></div>
+          <div class="sched-sum-divider"></div>
+          <div class="sched-sum-item"><span class="sched-sum-label">Interest Received</span><span class="sched-sum-value green" id="sumPaid">₹0</span></div>
+          <div class="sched-sum-divider"></div>
+          <div class="sched-sum-item"><span class="sched-sum-label">Remaining</span><span class="sched-sum-value amber" id="sumPending">₹0</span></div>
+          <div class="sched-sum-divider"></div>
+          <div class="sched-sum-item"><span class="sched-sum-label">Payments</span><span class="sched-sum-value" id="sumCount">0 total</span></div>
+        </div>
+        <div class="table-responsive">
+          <table class="table custom-table" id="scheduleTable">
+            <thead><tr><th>Interest Date</th><th>Amount (₹)</th><th>Paid</th><th></th></tr></thead>
+            <tbody id="scheduleTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveBond"><i class="bi bi-check-lg me-2"></i>Save Bond</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW BOND MODAL -->
+<div class="modal fade" id="viewBondModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content glass-modal">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-700" id="viewBondTitle"><i class="bi bi-bank2 me-2 text-accent"></i>Bond Details</h5>
+        <button type="button" class="btn-close btn-close-modal" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="viewBondBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- EmailJS for email alerts -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
